@@ -1,0 +1,31 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and generated data
+/data/*.sqlite
+/data/*.sqlite-*
+/data/*.db
+
+# Dependencies and test/build output
+/vendor/
+/node_modules/
+/tools/php/
+/.phpunit.cache/
+/coverage/
+/build/
+/dist/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
+
+# Duplicate source bundles
+/public.zip
+/src.zip
+
+# Logs
+*.log
