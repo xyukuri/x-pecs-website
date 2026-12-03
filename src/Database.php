@@ -19,7 +19,7 @@ final class Database
         }
         if ($adminPassword !== "") {
             $adminUsername = self::environment("ADMIN_USERNAME", "admin");
-            $adminEmail = self::environment("ADMIN_EMAIL", "admin@localhost");
+            $adminEmail = self::environment("ADMIN_EMAIL", "admin@xpecs.com");
             if (!preg_match("/^[a-z0-9][a-z0-9._-]{2,19}$/", $adminUsername)) {
                 throw new RuntimeException("ADMIN_USERNAME must be 3-20 characters and use lowercase letters, numbers, dots, underscores, or hyphens.");
             }
@@ -52,7 +52,7 @@ final class Database
             self::migrateOrders($database);
             self::migrateProductPricing($database);
             self::migrateFeedbackReplies($database);
-            self::ensureDefaultAdmin($database);
+            self::ensureDefaultAdmin($database, $adminPassword);
             return $database;
         } catch (Throwable $exception) {
             $mysqlFailure = $exception;
@@ -65,7 +65,7 @@ final class Database
             self::migrateOrders($database);
             self::migrateProductPricing($database);
             self::migrateFeedbackReplies($database);
-            self::ensureDefaultAdmin($database);
+            self::ensureDefaultAdmin($database, $adminPassword);
             error_log(
                 "MySQL was unavailable; using the SQLite PDO fallback. Cause: "
                 . $mysqlFailure->getMessage()
@@ -407,15 +407,14 @@ final class Database
     }
 
     /** Creates the configured first super-admin without changing existing account roles. */
-    private static function ensureDefaultAdmin(PDO $database): void
+    private static function ensureDefaultAdmin(PDO $database, string $password): void
     {
-        $password = self::environment("ADMIN_PASSWORD", "");
         if ($password === "") {
             return;
         }
 
         $username = self::environment("ADMIN_USERNAME", "admin");
-        $email = self::environment("ADMIN_EMAIL", "admin@localhost");
+        $email = self::environment("ADMIN_EMAIL", "admin@example.com");
         $statement = $database->prepare("SELECT role FROM users WHERE username = ? LIMIT 1");
         $statement->execute([$username]);
         $existingRole = $statement->fetchColumn();
